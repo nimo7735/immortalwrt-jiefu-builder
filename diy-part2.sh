@@ -65,9 +65,8 @@ for rel_path, bdir in targets:
                 print(f"[!] 注入 {mf} 补丁异常: {e}")
 ' 2>/dev/null || true
 
-# 4. 修复 luci-app-daede 与 luci-app-honk 在线热更新脚本，适配带 @tag 仓库标签的 apk 依赖约束
-for upd_sh in package/custom-apps/openwrt-daede/luci-app-daede/root/usr/share/luci-app-daede/update-pkg.sh \
-              package/custom-apps/openwrt-honk/luci-app-honk/root/usr/share/luci-app-honk/update-pkg.sh; do
+# 4. 修复 luci-app-daede 在线热更新脚本，适配带 @tag 仓库标签的 apk 依赖约束
+for upd_sh in package/custom-apps/openwrt-daede/luci-app-daede/root/usr/share/luci-app-daede/update-pkg.sh; do
   if [ -f "$upd_sh" ]; then
     sed -i 's/constraint="\$PKG=\$ver"/tag=$(grep -E "^${PKG}@" \/etc\/apk\/world 2>\/dev\/null | head -1 | cut -d"@" -f2); if [ -n "$tag" ]; then constraint="${PKG}@${tag}=${ver}"; else constraint="${PKG}=${ver}"; fi/' "$upd_sh" 2>/dev/null || true
   fi
@@ -121,14 +120,11 @@ except Exception as e:
 " "$orig_mod_json" "files/usr/share/luci/menu.d/luci-mod-system.json" || true
 fi
 
-# 9. 根据 .config 动态精准生成 customfeeds.list（按需写入 @daed 与 @honk）
+# 9. 根据 .config 动态精准生成 customfeeds.list（按需写入 @daed）
 mkdir -p files/etc/apk/repositories.d/
 : > files/etc/apk/repositories.d/customfeeds.list
 if grep -Eq "^CONFIG_PACKAGE_(luci-app-daede|daed)=y" .config 2>/dev/null; then
   echo "@daed https://down.dllkids.xyz/openwrt-feed/25.12/x86_64/packages.adb" >> files/etc/apk/repositories.d/customfeeds.list
-fi
-if grep -Eq "^CONFIG_PACKAGE_(luci-app-honk|honk)=y" .config 2>/dev/null; then
-  echo "@honk https://down.dllkids.xyz/openwrt-feed/25.12/x86_64/packages.adb" >> files/etc/apk/repositories.d/customfeeds.list
 fi
 
 # 10. 服务子菜单排序 (按 10 步进递增)
@@ -189,16 +185,6 @@ except Exception as err:
 
 # --- 1. daede (order: 10) ---
 update_json_order "luci-app-daede" "*luci-app-daede*" "luci-app-daede.json" "admin/services/daede" 10 ""
-
-# --- 2. honk (order: 20) ---
-update_json_order "luci-app-honk" "*luci-app-honk*" "luci-app-honk.json" "admin/services/honk" 20 ""
-
-# --- 3. lucky (order: 30) ---
-update_json_order "luci-app-lucky" "*luci-app-lucky*" "luci-app-lucky.json" "admin/services/lucky" 30 ""
-if package_selected "luci-app-lucky"; then
-  find package/ feeds/ -type f -path "*luci-app-lucky*" -name "lucky.lua" \
-    -exec sed -i -E 's/_([[:space:]]*\("Lucky"\)),[[:space:]]*-?[0-9]+/_("Lucky"), 30/g' {} + 2>/dev/null || true
-fi
 
 # --- 4. rtp2httpd (order: 40) ---
 update_json_order "luci-app-rtp2httpd" "*luci-app-rtp2httpd*" "luci-app-rtp2httpd.json" "admin/services/rtp2httpd" 40 ""
