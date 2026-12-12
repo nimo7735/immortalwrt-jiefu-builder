@@ -186,20 +186,14 @@ except Exception as err:
 # --- 1. daede (order: 10) ---
 update_json_order "luci-app-daede" "*luci-app-daede*" "luci-app-daede.json" "admin/services/daede" 10 ""
 
-# --- 4. rtp2httpd (order: 40) ---
-update_json_order "luci-app-rtp2httpd" "*luci-app-rtp2httpd*" "luci-app-rtp2httpd.json" "admin/services/rtp2httpd" 40 ""
+# --- 2. rtp2httpd (order: 20) ---
+update_json_order "luci-app-rtp2httpd" "*luci-app-rtp2httpd*" "luci-app-rtp2httpd.json" "admin/services/rtp2httpd" 20 ""
 
-# --- 5. iptv-seven-days (order: 50) ---
-if package_selected "luci-app-iptv-seven-days"; then
-  find package/ feeds/ -type f -path "*luci-app-iptv-seven-days*menu.json" \
-    -exec sed -i -E 's/"order":[[:space:]]*[0-9]+/"order": 50/g' {} + 2>/dev/null || true
-fi
+# --- 3. upnp (order: 30) ---
+update_json_order "luci-app-upnp" "*luci-app-upnp*" "luci-app-upnp.json" "admin/services/upnp" 30 ""
 
-# --- 6. upnp (order: 60) ---
-update_json_order "luci-app-upnp" "*luci-app-upnp*" "luci-app-upnp.json" "admin/services/upnp" 60 ""
-
-# --- 7. dockerman (order: 70 & 统一显示名为 Docker) ---
-update_json_order "luci-app-dockerman" "*luci-app-dockerman*" "luci-app-dockerman.json" "admin/services/dockerman" 70 "Docker"
+# --- 4. dockerman (order: 40 & 统一显示名为 Docker) ---
+update_json_order "luci-app-dockerman" "*luci-app-dockerman*" "luci-app-dockerman.json" "admin/services/dockerman" 40 "Docker"
 if package_selected "luci-app-dockerman"; then
   find package/ feeds/ -type f -path "*luci-app-dockerman*" -name "*.po" \
     -exec sed -i 's|msgstr "Dockerman JS"|msgstr "Docker"|g; s|msgstr "Dockerman"|msgstr "Docker"|g' {} + 2>/dev/null || true
